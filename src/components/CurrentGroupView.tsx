@@ -491,6 +491,30 @@ export function CurrentGroupView({
           {publishMsg}
         </div>
       )}
+      {isAdmin && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-950">
+          <div className="font-semibold mb-1">
+            {lang === 'zh' ? '📋 车主日常操作指南' : '📋 Organiser Quick Guide'}
+          </div>
+          <ol className="list-decimal list-inside space-y-0.5 text-emerald-900">
+            <li>
+              {lang === 'zh'
+                ? '收到成员 WhatsApp 转账截图后：点对应成员的「一键收款」（或去「历史季度收款流水」上传截图入账）。'
+                : 'When a member sends a payment receipt on WhatsApp: click "Mark Paid" on their row (or record with screenshot in Payment Ledger).'}
+            </li>
+            <li>
+              {lang === 'zh'
+                ? '每月更新 iCloud 用量：点右上角「批量更新 iCloud」上传或粘贴截图即可自动识别。'
+                : 'To update iCloud+ usage: click "Sync iCloud" and upload or paste the Family Storage screenshot.'}
+            </li>
+            <li>
+              {lang === 'zh'
+                ? '最后点击「发布到 GitHub」，等待约 30–60 秒，家人只读网页即同步更新。'
+                : 'Click "Publish to GitHub" to sync the read-only family page (updates in ~30–60s).'}
+            </li>
+          </ol>
+        </div>
+      )}
       <Card className="overflow-hidden">
         <div
           onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}

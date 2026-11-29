@@ -62,6 +62,13 @@
         contactPrefix: '如有任何疑问，请联系车主 WhatsApp：',
         rulesLabel: '查看《马区 Apple One Premier 家庭组拼车规则 (PDF)》',
         rulesHref: './rules-zh.pdf',
+        memberGuideTitle: '💡 成员付款指南',
+        memberGuideSteps: [
+          '点击自己那一行的「去付款」，使用 DuitNow QR 或 TNG eWallet 扫码转账（可备注参考码）。',
+          '转账成功后，请将付款截图通过 WhatsApp 发给车主（0177064078）。',
+          '车主核对入账并同步后，你的状态将更新为「已付款」。',
+        ],
+        sendWaBtn: '发送付款截图给车主 (WhatsApp)',
       },
       en: {
         title: 'EngJin ShareCar MY · Apple One Family',
@@ -84,6 +91,13 @@
         contactPrefix: 'Questions? Contact Organiser via WhatsApp: ',
         rulesLabel: 'View Malaysia Apple One Premier Sharing Rules (PDF)',
         rulesHref: './rules-en.pdf',
+        memberGuideTitle: '💡 How to Pay & Update Status',
+        memberGuideSteps: [
+          'Click "Pay" on your row and scan the DuitNow QR or TNG eWallet QR (include the Ref Code).',
+          'After transferring, send your receipt screenshot to the Organiser via WhatsApp (0177064078).',
+          'Once verified and synced by the Organiser, your status will update to Paid.',
+        ],
+        sendWaBtn: 'Send Receipt to Organiser (WhatsApp)',
       }
     };
 
@@ -103,6 +117,12 @@
       const s = state.data.settings;
       const t = I18N[state.lang];
       const ref = 'AO-S' + slot.slotNumber + '-' + slot.nickname.replace(/\s+/g, '').toUpperCase();
+      const waPhone = String(s.organizerWhatsapp || '0177064078').replace(/^0/, '60').replace(/[^\d]/g, '');
+      const waMsg = encodeURIComponent(
+        state.lang === 'zh'
+          ? 'Hi 车主，我是 #' + slot.slotNumber + ' ' + slot.nickname + '，已转账 ' + rm(slot.amountDue) + '（参考码：' + ref + '），附上付款截图！'
+          : 'Hi Organiser, I am #' + slot.slotNumber + ' ' + slot.nickname + '. Paid ' + rm(slot.amountDue) + ' (Ref: ' + ref + '), attaching receipt!'
+      );
       document.getElementById('modal-title').textContent = '#' + slot.slotNumber + ' ' + slot.nickname + ' · ' + rm(slot.amountDue);
       document.getElementById('modal-body').innerHTML = `
         <div class="rounded-xl bg-slate-50 p-3 flex justify-between">
@@ -119,6 +139,11 @@
             ${s.tngQrUrl ? '<img src="' + s.tngQrUrl + '" class="mx-auto h-36 w-36 object-contain" />' : '<div class="py-10 text-slate-400">No QR</div>'}
           </div>
         </div>
+        <div class="rounded-xl bg-sky-50 p-3 text-sky-900 space-y-1">
+          <div class="font-semibold">${t.memberGuideTitle}</div>
+          <ol class="list-decimal list-inside space-y-0.5">${t.memberGuideSteps.map(x => '<li>' + x + '</li>').join('')}</ol>
+        </div>
+        <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-xl bg-emerald-600 py-2.5 text-center font-semibold text-white hover:bg-emerald-700">${t.sendWaBtn}</a>
         <div class="rounded-xl bg-amber-50 p-3 text-amber-900 whitespace-pre-line">${state.lang === 'zh' ? s.houseRulesZh : s.houseRulesEn}</div>
       `;
       const modal = document.getElementById('pay-modal');
@@ -206,6 +231,10 @@
               <tbody class="divide-y divide-slate-100">${rows}</tbody>
             </table>
           </div>
+        </div>
+        <div class="rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs text-sky-950">
+          <div class="font-semibold mb-1">${t.memberGuideTitle}</div>
+          <ol class="list-decimal list-inside space-y-0.5 text-sky-900">${t.memberGuideSteps.map(x => '<li>' + x + '</li>').join('')}</ol>
         </div>
         <div class="text-center text-[11px] text-slate-400 space-y-1.5">
           <div>${t.updated}: ${new Date(data.generatedAt).toLocaleString()}</div>
