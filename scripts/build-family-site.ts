@@ -182,6 +182,19 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EngJin ShareCar MY · Apple One 家庭组看板</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html.dark body { background-color: #0b1120; color: #f1f5f9; }
+    html.dark header, html.dark .bg-white, html.dark .bg-white\\/90 { background-color: #111c2e !important; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-700, html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #1e293b !important; }
+    html.dark .divide-slate-100 > :not(:last-child) { border-color: #1e293b !important; }
+    html.dark .bg-sky-50, html.dark .bg-sky-50\\/70 { background-color: rgba(14, 165, 233, 0.14) !important; }
+    html.dark .text-sky-950, html.dark .text-sky-900 { color: #bae6fd !important; }
+    html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; color: #fde68a !important; }
+  </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur-md">
@@ -195,6 +208,7 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
       </div>
       <div class="flex items-center gap-2">
         <span id="readonly-badge" class="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">成员只读视图</span>
+        <button id="theme-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">🌙 夜间</button>
         <button id="lang-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">English</button>
       </div>
     </div>
@@ -446,6 +460,17 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
     }
 
     document.getElementById('lang-btn').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; render(); };
+    const themeBtn = document.getElementById('theme-btn');
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      themeBtn.textContent = isDark ? (state.lang === 'zh' ? '☀️ 日间' : '☀️ Light') : (state.lang === 'zh' ? '🌙 夜间' : '🌙 Dark');
+    }
+    applyTheme(localStorage.getItem('sharecar-theme') === 'dark');
+    themeBtn.onclick = () => {
+      const next = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('sharecar-theme', next ? 'dark' : 'light');
+      applyTheme(next);
+    };
     document.getElementById('modal-close').onclick = () => { document.getElementById('pay-modal').classList.add('hidden'); };
     document.getElementById('pay-modal').onclick = (e) => { if (e.target.id === 'pay-modal') e.target.classList.add('hidden'); };
 

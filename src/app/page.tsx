@@ -9,6 +9,8 @@ import {
   CalendarRange,
   BellRing,
   Sliders,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { DICT, Lang } from '@/lib/i18n';
 import { SlotsResponseDTO } from '@/lib/types';
@@ -22,7 +24,24 @@ type TabKey = 'current' | 'ledger' | 'amortization' | 'reminders' | 'settings';
 
 export default function HomePage() {
   const [lang, setLang] = useState<Lang>('zh');
+  const [dark, setDark] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('current');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('sharecar-theme');
+    const isDark = saved === 'dark';
+    setDark(isDark);
+    document.documentElement.classList.toggle('dark', isDark);
+  }, []);
+
+  const toggleDark = () => {
+    setDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      localStorage.setItem('sharecar-theme', next ? 'dark' : 'light');
+      return next;
+    });
+  };
   const [selectedCycle, setSelectedCycle] = useState<string | null>(null);
   const selectedCycleRef = useRef<string | null>(null);
   const [data, setData] = useState<SlotsResponseDTO | null>(null);
@@ -87,6 +106,18 @@ export default function HomePage() {
                 {lang === 'zh' ? '成员只读视图' : 'Read-Only View'}
               </span>
             )}
+            <button
+              onClick={toggleDark}
+              title={lang === 'zh' ? '切换夜间模式' : 'Toggle Dark Mode'}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              {dark ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-slate-600" />
+              )}
+              {dark ? (lang === 'zh' ? '日间' : 'Light') : (lang === 'zh' ? '夜间' : 'Dark')}
+            </button>
             <button
               onClick={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
