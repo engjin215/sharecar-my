@@ -25,7 +25,8 @@ export async function POST(request: NextRequest) {
     if (status) {
       execSync('git commit -m "Update ShareCar MY family view"', { stdio: 'pipe' });
     }
-    execSync('git push', { stdio: 'pipe' });
+    execSync('git pull --rebase --autostash origin main', { stdio: 'pipe' });
+    execSync('git push origin main', { stdio: 'pipe' });
 
     return NextResponse.json({
       ok: true,
