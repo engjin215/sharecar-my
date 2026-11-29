@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AppSettings {
+  id                 Int       @id @default(1)
+  officialMonthlyFee Float     @default(84.90)
+  totalSlots         Int       @default(6)
+  appleBillingDay    Int       @default(24)
+  collectionDueDay   Int       @default(15)
+  reminderDay1       Int       @default(12)
+  reminderDay2       Int       @default(15)
+  reminderDay3       Int       @default(18)
+  icloudTotalGb      Int       @default(2048)
+  icloudSoftCapGb    Int       @default(333)
+  icloudWarnGb       Int       @default(300)
+  duitNowQrUrl       String?
+  tngQrUrl           String?
+  organizerName      String    @default("Eng Jin")
+  organizerWhatsapp  String    @default("+60123456789")
+  houseRulesZh       String    @default("1. 每月15日前完成付款（24日苹果官方扣款）\n2. iCloud+ 个人建议上限 333GB，超过300GB会提醒\n3. 退组需提前告知，可协助转让剩余已付月份\n4. 仅限马来西亚区 Apple ID 使用")
+  houseRulesEn       String    @default("1. Payment due by the 15th of each month (Apple auto-debits on the 24th).\n2. iCloud+ soft cap is 333 GB per member (warning at >300 GB).\n3. Notify in advance before leaving; remaining paid months can be transferred.\n4. Malaysia Region Apple ID only.")
+  googleSheetId      String?
+  googleSyncEnabled  Boolean   @default(false)
+  lastCronRunAt      DateTime?
+  updatedAt          DateTime  @updatedAt
+}
+
+model MemberSlot {
+  id             Int                   @id @default(autoincrement())
+  slotNumber     Int                   @unique
+  slotToken      String                @unique
+  role           String                @default("OPEN") // ORGANISER | MEMBER | OPEN
+  nickname       String                @default("Empty Slot")
+  appleIdEmail   String?
+  whatsapp       String?
+  xiaohongshuId  String?
+  joinDate       String?
+  billingPlan    String                @default("MONTHLY") // MONTHLY | QUARTERLY | HALF_YEARLY | ANNUAL
+  periodStart    String?               // YYYY-MM
+  periodEnd      String?               // YYYY-MM
+  nextDueDate    String?               // YYYY-MM-DD
+  amountDue      Float                 @default(0)
+  amountPaid     Float                 @default(0)
+  paymentStatus  String                @default("OPEN") // ORGANISER | PAID | PENDING | OVERDUE | OPEN
+  paymentMethod  String?               // DuitNow QR | TNG eWallet | Bank Transfer
+  icloudUsedGb   Float                 @default(0)
+  notes          String?
+  transactions   PaymentTransaction[]
+  amortizations  MonthlyAmortization[]
+  reminders      ReminderLog[]
+  snapshots      MonthlyCycleSnapshot[]
+  updatedAt      DateTime              @updatedAt
+}
+
+model MonthlyCycleSnapshot {
+  id            Int        @id @default(autoincrement())
+  cycleMonth    String     // YYYY-MM (e.g. 2026-11)
+  slotId        Int
+  slot          MemberSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  slotNumber    Int
+  role          String
+  nickname      String
+  appleIdEmail  String?
+  whatsapp      String?
+  xiaohongshuId String?
+  joinDate      String?
+  billingPlan   String
+  periodStart   String
+  periodEnd     String
+  nextDueDate   String?
+  amountDue     Float
+  amountPaid    Float
+  paymentStatus String
+  paymentMethod String?
+  icloudUsedGb  Float      @default(0)
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([cycleMonth, slotId])
+  @@index([cycleMonth])
+}
+
+model PaymentTransaction {
+  id                 Int                   @id @default(autoincrement())
+  txnCode            String                @unique
+  slotId             Int
+  slot               MemberSlot            @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  memberName         String
+  billingCycle       String
+  billingPlan        String
+  periodStart        String
+  periodEnd          String
+  amount             Float
+  paymentMethod      String
+  paymentDate        String
+  referenceNo        String?
+  receiptUrl         String?
+  ocrExtractedJson   String?
+  verificationStatus String                @default("VERIFIED") // VERIFIED | PENDING_REVIEW | ANOMALY
+  amortizations      MonthlyAmortization[]
+  createdAt          DateTime              @default(now())
+}
+
+model MonthlyAmortization {
+  id            Int                @id @default(autoincrement())
+  transactionId Int
+  transaction   PaymentTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  slotId        Int
+  slot          MemberSlot         @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  yearMonth     String             // YYYY-MM
+  amount        Float
+  createdAt     DateTime           @default(now())
+
+  @@index([yearMonth])
+}
+
+model ReminderLog {
+  id        Int        @id @default(autoincrement())
+  slotId    Int
+  slot      MemberSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  type      String
+  channel   String
+  message   String
+  sentAt    DateTime   @default(now())
+}

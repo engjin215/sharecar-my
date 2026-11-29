@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-11-29T05:06:39.884Z",
+  "perSeatRate": 14.15,
+  "settings": {
+    "officialMonthlyFee": 84.9,
+    "totalSlots": 6,
+    "appleBillingDay": 24,
+    "collectionDueDay": 15,
+    "icloudTotalGb": 2048,
+    "icloudSoftCapGb": 333,
+    "duitNowQrUrl": "./uploads/duitnow-qr.png?v=1795924888919",
+    "tngQrUrl": "./uploads/tng-qr.jpg?v=1795924888890",
+    "organizerName": "Eng Jin",
+    "houseRulesZh": "1. 每月15日前完成付款（24日苹果官方扣款）\n2. iCloud+ 个人建议上限 333GB，超过300GB会提醒\n3. 退组需提前告知，可协助转让剩余已付月份\n4. 仅限马来西亚区 Apple ID 使用",
+    "houseRulesEn": "1. Payment due by the 15th of each month (Apple auto-debits on the 24th).\n2. iCloud+ soft cap is 333 GB per member (warning at >300 GB).\n3. Notify in advance before leaving; remaining paid months can be transferred.\n4. Malaysia Region Apple ID only."
+  },
+  "availableCycles": [
+    "2026-11"
+  ],
+  "defaultCycle": "2026-11",
+  "cycles": {
+    "2026-11": {
+      "slots": [
+        {
+          "slotNumber": 1,
+          "role": "ORGANISER",
+          "nickname": "Eng Jin",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": null,
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "ORGANISER",
+          "icloudUsedGb": 107.2,
+          "remainingIcloudGb": 225.8,
+          "icloudStatus": "OK"
+        },
+        {
+          "slotNumber": 2,
+          "role": "MEMBER",
+          "nickname": "Zi Yee",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": "2026-12-15",
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "PAID",
+          "icloudUsedGb": 27.6,
+          "remainingIcloudGb": 305.4,
+          "icloudStatus": "OK"
+        },
+        {
+          "slotNumber": 3,
+          "role": "MEMBER",
+          "nickname": "Vincent",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": "2026-12-15",
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "PAID",
+          "icloudUsedGb": 72.6,
+          "remainingIcloudGb": 260.4,
+          "icloudStatus": "OK"
+        },
+        {
+          "slotNumber": 4,
+          "role": "MEMBER",
+          "nickname": "Gwooi Hanml",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": "2026-12-15",
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "PAID",
+          "icloudUsedGb": 213.4,
+          "remainingIcloudGb": 119.6,
+          "icloudStatus": "OK"
+        },
+        {
+          "slotNumber": 5,
+          "role": "MEMBER",
+          "nickname": "Winson",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": "2026-12-15",
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "PAID",
+          "icloudUsedGb": 0,
+          "remainingIcloudGb": 333,
+          "icloudStatus": "OK"
+        },
+        {
+          "slotNumber": 6,
+          "role": "MEMBER",
+          "nickname": "Nicole",
+          "billingPlan": "MONTHLY",
+          "periodStart": "2026-11",
+          "periodEnd": "2026-11",
+          "periodLabel": "25/11/26 - 24/12/26",
+          "nextDueDate": "2026-12-15",
+          "amountDue": 14.15,
+          "amountPaid": 14.15,
+          "paymentStatus": "PAID",
+          "icloudUsedGb": 91.9,
+          "remainingIcloudGb": 241.1,
+          "icloudStatus": "OK"
+        }
+      ],
+      "kpis": {
+        "occupiedSlots": 6,
+        "availableSlots": 0,
+        "totalReceivable": 70.75,
+        "totalCollected": 70.75,
+        "totalPending": 0,
+        "totalIcloudUsedGb": 512.7
+      }
+    }
+  }
+}
