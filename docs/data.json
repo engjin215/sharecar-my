@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:16:03.865Z",
+  "generatedAt": "2026-11-29T17:43:35.845Z",
   "perSeatRate": 14.15,
   "settings": {
     "officialMonthlyFee": 84.9,
@@ -11,6 +11,7 @@
     "duitNowQrUrl": "./uploads/duitnow-qr.png?v=1795924888919",
     "tngQrUrl": "./uploads/tng-qr.jpg?v=1795924888890",
     "organizerName": "Eng Jin",
+    "organizerWhatsapp": "0177064078",
     "houseRulesZh": "1. 每月15日前完成付款（24日苹果官方扣款）\n2. iCloud+ 个人建议上限 333GB，超过300GB会提醒\n3. 退组需提前告知，可协助转让剩余已付月份\n4. 仅限马来西亚区 Apple ID 使用",
     "houseRulesEn": "1. Payment due by the 15th of each month (Apple auto-debits on the 24th).\n2. iCloud+ soft cap is 333 GB per member (warning at >300 GB).\n3. Notify in advance before leaving; remaining paid months can be transferred.\n4. Malaysia Region Apple ID only."
   },

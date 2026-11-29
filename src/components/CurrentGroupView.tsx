@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Users,
   Wallet,
@@ -25,6 +25,7 @@ import { DICT, Lang } from '@/lib/i18n';
 import { MemberSlotDTO, SlotsResponseDTO } from '@/lib/types';
 import {
   BillingPlan,
+  addMonthsToYearMonth,
   calculatePlanAmount,
   calculateProratedAmount,
   formatBillingCycleRange,
@@ -64,11 +65,20 @@ export function CurrentGroupView({
   const [rollingOver, setRollingOver] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
+  const pendingPatchRef = useRef<Promise<void>>(Promise.resolve());
 
   const handlePublishGithub = async () => {
     setPublishing(true);
     setPublishMsg(null);
     try {
+      // Blur active input (e.g. iCloud GB) so onBlur saves before publishing
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      // Wait a tick for onBlur to enqueue its PATCH, then await all in-flight PATCHes
+      await new Promise((r) => setTimeout(r, 50));
+      await pendingPatchRef.current;
+
       const res = await fetch('/api/publish', { method: 'POST' });
       const json = await res.json();
       setPublishMsg(json.message || json.error || 'Done');
@@ -122,16 +132,20 @@ export function CurrentGroupView({
 
   const handleInlinePatch = async (slotId: number, patch: Record<string, unknown>) => {
     setBusyId(slotId);
-    try {
-      await fetch(`/api/slots/${slotId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...patch, cycleMonth: activeCycle }),
-      });
-      onRefresh();
-    } finally {
-      setBusyId(null);
-    }
+    const req = (async () => {
+      try {
+        await fetch(`/api/slots/${slotId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...patch, cycleMonth: activeCycle }),
+        });
+        onRefresh();
+      } finally {
+        setBusyId(null);
+      }
+    })();
+    pendingPatchRef.current = pendingPatchRef.current.then(() => req, () => req);
+    await req;
   };
 
   const handleMarkPaid = async (slot: MemberSlotDTO) => {
@@ -562,18 +576,51 @@ export function CurrentGroupView({
                             )
                           : '—'}
                       </div>
-                      {isAdmin && !isOpen && (
-                        <input
-                          type="month"
-                          value={slot.periodStart || ''}
-                          disabled={busyId === slot.id}
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              handleInlinePatch(slot.id, { periodStart: e.target.value });
+                      {isAdmin && !isOpen && slot.periodStart && (
+                        <div className="mt-1 inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={busyId === slot.id}
+                            title={lang === 'zh' ? '上个月' : 'Previous Month'}
+                            onClick={() =>
+                              handleInlinePatch(slot.id, {
+                                periodStart: addMonthsToYearMonth(slot.periodStart!, -1),
+                              })
                             }
-                          }}
-                          className="mt-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-600"
-                        />
+                            className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                          >
+                            ‹
+                          </button>
+                          <select
+                            value={slot.periodStart}
+                            disabled={busyId === slot.id}
+                            onChange={(e) =>
+                              handleInlinePatch(slot.id, { periodStart: e.target.value })
+                            }
+                            className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-700 cursor-pointer"
+                          >
+                            {Array.from({ length: 16 }, (_, i) =>
+                              addMonthsToYearMonth(slot.periodStart!, i - 3)
+                            ).map((ym) => (
+                              <option key={ym} value={ym}>
+                                {ym}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={busyId === slot.id}
+                            title={lang === 'zh' ? '下个月' : 'Next Month'}
+                            onClick={() =>
+                              handleInlinePatch(slot.id, {
+                                periodStart: addMonthsToYearMonth(slot.periodStart!, 1),
+                              })
+                            }
+                            className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                          >
+                            ›
+                          </button>
+                        </div>
                       )}
                       {slot.nextDueDate && (
                         <div className="mt-0.5 text-[10px] text-slate-400">
@@ -623,9 +670,15 @@ export function CurrentGroupView({
                           <div className="flex items-center gap-1.5">
                             {isAdmin ? (
                               <input
+                                key={`${slot.id}-${activeCycle}-${slot.icloudUsedGb}`}
                                 type="number"
                                 step="0.1"
                                 defaultValue={slot.icloudUsedGb}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.currentTarget.blur();
+                                  }
+                                }}
                                 onBlur={(e) => {
                                   const val = parseFloat(e.target.value);
                                   if (!Number.isNaN(val) && val !== slot.icloudUsedGb) {

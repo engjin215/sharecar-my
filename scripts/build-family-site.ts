@@ -35,6 +35,7 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
       duitNowQrUrl: null,
       tngQrUrl: null,
       organizerName: 'Eng Jin',
+      organizerWhatsapp: '0177064078',
       houseRulesZh: '',
       houseRulesEn: '',
     };
@@ -151,6 +152,7 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
         duitNowQrUrl: mapQrToRelative(appSettings.duitNowQrUrl),
         tngQrUrl: mapQrToRelative(appSettings.tngQrUrl),
         organizerName: appSettings.organizerName,
+        organizerWhatsapp: appSettings.organizerWhatsapp || '0177064078',
         houseRulesZh: appSettings.houseRulesZh,
         houseRulesEn: appSettings.houseRulesEn,
       },
@@ -226,6 +228,7 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
         statuses: { ORGANISER: '车主自用', PAID: '已付款', PENDING: '待收款', OVERDUE: '已逾期', OPEN: '空位待招' },
         payBtn: '去付款',
         updated: '最后更新于',
+        contactPrefix: '如有任何疑问，请联系车主 WhatsApp：',
       },
       en: {
         title: 'ShareCar MY · Apple One Family',
@@ -245,6 +248,7 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
         statuses: { ORGANISER: 'Organiser', PAID: 'Paid', PENDING: 'Pending', OVERDUE: 'Overdue', OPEN: 'Open' },
         payBtn: 'Pay',
         updated: 'Last updated',
+        contactPrefix: 'Questions? Contact Organiser via WhatsApp: ',
       }
     };
 
@@ -368,7 +372,10 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
             </table>
           </div>
         </div>
-        <div class="text-center text-[11px] text-slate-400">\${t.updated}: \${new Date(data.generatedAt).toLocaleString()}</div>
+        <div class="text-center text-[11px] text-slate-400 space-y-1">
+          <div>\${t.updated}: \${new Date(data.generatedAt).toLocaleString()}</div>
+          <div>\${t.contactPrefix}<a href="https://wa.me/\${String(s.organizerWhatsapp || '0177064078').replace(/^0/, '60').replace(/[^\\d]/g, '')}" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 hover:underline">\${s.organizerWhatsapp || '0177064078'}</a></div>
+        </div>
       \`;
 
       document.querySelectorAll('.cycle-pill').forEach(btn => {
