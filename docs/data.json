@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T17:47:49.914Z",
+  "generatedAt": "2026-11-29T17:57:02.190Z",
   "perSeatRate": 14.15,
   "settings": {
     "officialMonthlyFee": 84.9,
@@ -82,8 +82,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 213.4,
-          "remainingIcloudGb": 119.6,
+          "icloudUsedGb": 107.3,
+          "remainingIcloudGb": 225.7,
           "icloudStatus": "OK"
         },
         {
@@ -125,7 +125,7 @@
         "totalReceivable": 70.75,
         "totalCollected": 70.75,
         "totalPending": 0,
-        "totalIcloudUsedGb": 504.5
+        "totalIcloudUsedGb": 398.4
       }
     }
   }
