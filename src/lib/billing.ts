@@ -282,7 +282,13 @@ export interface IcloudMatchResult {
 
 export function parseIcloudStorageText(
   rawText: string,
-  slots: { id: number; slotNumber: number; nickname: string; role: string }[]
+  slots: {
+    id: number;
+    slotNumber: number;
+    nickname: string;
+    role: string;
+    appleIdEmail?: string | null;
+  }[]
 ): IcloudMatchResult[] {
   const lines = (rawText || '')
     .split(/\r?\n/)
@@ -304,26 +310,82 @@ export function parseIcloudStorageText(
     return null;
   };
 
+  const matchSlotForLine = (line: string) => {
+    const lowerLine = line.toLowerCase();
+    // 1. Direct nickname match
+    for (const slot of activeSlots) {
+      if (lowerLine.includes(slot.nickname.toLowerCase())) {
+        return slot;
+      }
+    }
+    // 2. Fallback: match against Apple ID email local-part (e.g. "YONG SEN PANG" <-> "pangyong1206@gmail.com")
+    const words = lowerLine
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    if (words.length > 0) {
+      for (const slot of activeSlots) {
+        const emailLocal = (slot.appleIdEmail || '').split('@')[0].toLowerCase();
+        if (!emailLocal) continue;
+        const hits = words.filter((w) => emailLocal.includes(w));
+        if (hits.length >= 2 || (hits.length === 1 && hits[0].length >= 5)) {
+          return slot;
+        }
+      }
+    }
+    return null;
+  };
+
+  // Pass 1: Same-line or next-line pairing (works with row-grouped OCR)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const lowerLine = line.toLowerCase();
+    const slot = matchSlotForLine(line);
+    if (!slot) continue;
 
-    for (const slot of activeSlots) {
-      const nameLower = slot.nickname.toLowerCase();
-      if (!lowerLine.includes(nameLower)) continue;
+    let gb = parseSizeGb(line);
+    if (gb === null && i + 1 < lines.length && !matchSlotForLine(lines[i + 1])) {
+      gb = parseSizeGb(lines[i + 1]);
+    }
 
-      // Try size on same line first, then next line (Apple Family Storage often puts size below name)
-      let gb = parseSizeGb(line);
-      if (gb === null && i + 1 < lines.length) {
-        gb = parseSizeGb(lines[i + 1]);
+    if (gb !== null) {
+      results.set(slot.id, {
+        slotId: slot.id,
+        slotNumber: slot.slotNumber,
+        nickname: slot.nickname,
+        icloudUsedGb: gb,
+      });
+    }
+  }
+
+  // Pass 2: Two-column fallback (N member lines followed by N pure size lines)
+  if (results.size === 0) {
+    const matchedSlotsInOrder: typeof activeSlots = [];
+    const pureSizes: number[] = [];
+
+    for (const line of lines) {
+      const slot = matchSlotForLine(line);
+      if (slot && !matchedSlotsInOrder.some((s) => s.id === slot.id)) {
+        matchedSlotsInOrder.push(slot);
+        continue;
       }
+      if (/^[0-9]+(?:\.[0-9]+)?\s*(TB|GB|MB|KB)$/i.test(line)) {
+        const gb = parseSizeGb(line);
+        if (gb !== null) pureSizes.push(gb);
+      }
+    }
 
-      if (gb !== null) {
+    if (
+      matchedSlotsInOrder.length > 0 &&
+      pureSizes.length >= matchedSlotsInOrder.length
+    ) {
+      const offset = pureSizes.length - matchedSlotsInOrder.length;
+      for (let i = 0; i < matchedSlotsInOrder.length; i++) {
+        const slot = matchedSlotsInOrder[i];
         results.set(slot.id, {
           slotId: slot.id,
           slotNumber: slot.slotNumber,
           nickname: slot.nickname,
-          icloudUsedGb: gb,
+          icloudUsedGb: pureSizes[offset + i],
         });
       }
     }

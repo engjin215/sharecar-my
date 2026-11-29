@@ -25,9 +25,29 @@ let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 do {
     try handler.perform([request])
     let observations = request.results ?? []
-    for obs in observations {
-        if let top = obs.topCandidates(1).first {
-            print(top.string)
+
+    // Sort top-to-bottom (Vision Y=1 is top, Y=0 is bottom)
+    let sorted = observations.sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+
+    // Group observations on the same horizontal row (within 0.018 normalized height)
+    var rows: [[VNRecognizedTextObservation]] = []
+    for obs in sorted {
+        if let lastIdx = rows.indices.last,
+           let ref = rows[lastIdx].first,
+           abs(ref.boundingBox.midY - obs.boundingBox.midY) < 0.018 {
+            rows[lastIdx].append(obs)
+        } else {
+            rows.append([obs])
+        }
+    }
+
+    for row in rows {
+        let leftToRight = row.sorted { $0.boundingBox.minX < $1.boundingBox.minX }
+        let line = leftToRight
+            .compactMap { $0.topCandidates(1).first?.string }
+            .joined(separator: " ")
+        if !line.isEmpty {
+            print(line)
         }
     }
 } catch {
