@@ -67,25 +67,55 @@ export function CurrentGroupView({
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
   const [icloudModalOpen, setIcloudModalOpen] = useState(false);
   const [icloudRawText, setIcloudRawText] = useState('');
+  const [icloudImageFile, setIcloudImageFile] = useState<File | null>(null);
+  const [icloudImagePreview, setIcloudImagePreview] = useState<string | null>(null);
   const [icloudAutoPublish, setIcloudAutoPublish] = useState(true);
   const [icloudSyncing, setIcloudSyncing] = useState(false);
   const [icloudSyncError, setIcloudSyncError] = useState<string | null>(null);
   const pendingPatchRef = useRef<Promise<void>>(Promise.resolve());
 
+  const handleSelectIcloudImage = (file: File) => {
+    setIcloudImageFile(file);
+    setIcloudSyncError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setIcloudImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleBatchIcloudSync = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!icloudImageFile && !icloudRawText.trim()) {
+      setIcloudSyncError(
+        lang === 'zh' ? '请上传截图或粘贴文字' : 'Please upload a screenshot or paste text.'
+      );
+      return;
+    }
     setIcloudSyncError(null);
     setIcloudSyncing(true);
     try {
-      const res = await fetch('/api/slots/icloud', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: icloudRawText,
-          cycleMonth: activeCycle,
-          publish: icloudAutoPublish,
-        }),
-      });
+      let res: Response;
+      if (icloudImageFile) {
+        const formData = new FormData();
+        formData.append('file', icloudImageFile);
+        formData.append('cycleMonth', activeCycle);
+        formData.append('publish', String(icloudAutoPublish));
+        res = await fetch('/api/slots/icloud', {
+          method: 'POST',
+          body: formData,
+        });
+      } else {
+        res = await fetch('/api/slots/icloud', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: icloudRawText,
+            cycleMonth: activeCycle,
+            publish: icloudAutoPublish,
+          }),
+        });
+      }
       const json = await res.json();
       if (!res.ok) {
         setIcloudSyncError(json.error || 'Sync failed');
@@ -93,6 +123,8 @@ export function CurrentGroupView({
       }
       setIcloudModalOpen(false);
       setIcloudRawText('');
+      setIcloudImageFile(null);
+      setIcloudImagePreview(null);
       setPublishMsg(
         lang === 'zh'
           ? `已更新 ${json.updatedCount} 位成员 iCloud 用量${json.published ? '并同步到 GitHub！' : '。'}`
@@ -1070,25 +1102,92 @@ export function CurrentGroupView({
         onClose={() => setIcloudModalOpen(false)}
         title={lang === 'zh' ? '批量更新 iCloud+ 空间用量' : 'Batch Sync iCloud+ Storage'}
       >
-        <form onSubmit={handleBatchIcloudSync} className="space-y-4">
+        <form
+          onSubmit={handleBatchIcloudSync}
+          onPaste={(e) => {
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of Array.from(items)) {
+              if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) {
+                  e.preventDefault();
+                  handleSelectIcloudImage(file);
+                  return;
+                }
+              }
+            }
+          }}
+          className="space-y-4"
+        >
           <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 leading-relaxed">
             {lang === 'zh'
-              ? '从 Mac/iPhone「家人共享 → iCloud+ 用量」截图复制文字（实况文本）后粘贴到下方，系统会自动匹配成员昵称与 GB/MB 数值并更新。'
-              : 'Paste Live Text copied from Apple Family Sharing → iCloud+ Storage screenshot. Names and GB/MB values are matched automatically.'}
+              ? '方式 1：直接上传或粘贴 (Cmd+V)「家人共享 → iCloud+ 用量」截图（系统内置 OCR 自动识别）。\n方式 2：直接粘贴截图复制出来的文字。'
+              : 'Option 1: Upload or paste (Cmd+V) your Apple Family Storage screenshot (macOS Vision OCR).\nOption 2: Paste copied Live Text below.'}
           </p>
           {icloudSyncError && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {icloudSyncError}
             </div>
           )}
-          <textarea
-            required
-            rows={7}
-            value={icloudRawText}
-            onChange={(e) => setIcloudRawText(e.target.value)}
-            placeholder={`Eng Jin 99 GB\nZi Yee 27.6 GB\nVincent 72.6 GB\nGwooi Hanml 213.4 GB\nWinson 0 GB\nNicole 91.9 GB`}
-            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono text-slate-700"
-          />
+
+          {/* Screenshot Upload / Paste Area */}
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3 text-center space-y-2">
+            {icloudImagePreview ? (
+              <div className="space-y-2">
+                <img
+                  src={icloudImagePreview}
+                  alt="iCloud Storage Screenshot"
+                  className="mx-auto max-h-40 rounded-lg object-contain border border-slate-200 bg-white"
+                />
+                <div className="flex items-center justify-center gap-2 text-xs">
+                  <span className="text-slate-600 truncate max-w-[200px]">
+                    {icloudImageFile?.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIcloudImageFile(null);
+                      setIcloudImagePreview(null);
+                    }}
+                    className="text-rose-600 font-medium hover:underline cursor-pointer"
+                  >
+                    {lang === 'zh' ? '移除截图' : 'Remove'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center gap-1 py-2 text-xs font-medium text-slate-600 cursor-pointer">
+                <UploadCloud className="h-5 w-5 text-indigo-500" />
+                <span>
+                  {lang === 'zh'
+                    ? '点击上传 iCloud 用量截图（或按 Cmd+V 直接粘贴截图）'
+                    : 'Click to upload screenshot (or press Cmd+V to paste)'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file) handleSelectIcloudImage(file);
+                  }}
+                  className="hidden"
+                />
+              </label>
+            )}
+          </div>
+
+          {!icloudImageFile && (
+            <textarea
+              rows={5}
+              value={icloudRawText}
+              onChange={(e) => setIcloudRawText(e.target.value)}
+              placeholder={`Eng Jin 99 GB\nZi Yee 27.6 GB\nVincent 72.6 GB\nGwooi Hanml 213.4 GB\nWinson 0 GB\nNicole 91.9 GB`}
+              className="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono text-slate-700"
+            />
+          )}
+
           <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
             <input
               type="checkbox"
@@ -1107,8 +1206,8 @@ export function CurrentGroupView({
             <Button type="submit" disabled={icloudSyncing}>
               {icloudSyncing
                 ? lang === 'zh'
-                  ? '同步中...'
-                  : 'Syncing...'
+                  ? '识别并同步中...'
+                  : 'Recognizing & Syncing...'
                 : lang === 'zh'
                   ? '识别并更新'
                   : 'Parse & Sync'}

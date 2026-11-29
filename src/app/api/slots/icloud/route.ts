@@ -1,17 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { prisma } from '@/lib/prisma';
 import { requireLocalAdmin } from '@/lib/adminGuard';
 import { IcloudMatchResult, parseIcloudStorageText } from '@/lib/billing';
 import { buildFamilySite } from '../../../../../scripts/build-family-site';
 
+function runMacOcr(imagePath: string): string {
+  const binPath = path.join(process.cwd(), 'scripts', 'mac-ocr');
+  if (fs.existsSync(binPath)) {
+    return execFileSync(binPath, [imagePath], { encoding: 'utf8' });
+  }
+  const swiftPath = path.join(process.cwd(), 'scripts', 'mac-ocr.swift');
+  return execFileSync('swift', [swiftPath, imagePath], { encoding: 'utf8' });
+}
+
 export async function POST(request: NextRequest) {
   const denied = requireLocalAdmin(request);
   if (denied) return denied;
 
+  let tempImagePath: string | null = null;
   try {
-    const body = await request.json();
-    const shouldPublish = body.publish !== false;
+    const contentType = request.headers.get('content-type') || '';
+    let rawText = '';
+    let cycleMonthParam: string | null = null;
+    let shouldPublish = true;
+    let updatesParam: unknown = null;
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      cycleMonthParam = formData.get('cycleMonth') ? String(formData.get('cycleMonth')) : null;
+      shouldPublish = formData.get('publish') !== 'false';
+      const formText = formData.get('text') ? String(formData.get('text')) : '';
+
+      if (file && file instanceof File) {
+        const ext = file.type.includes('png') ? 'png' : file.type.includes('webp') ? 'webp' : 'jpg';
+        tempImagePath = path.join(os.tmpdir(), `sharecar-icloud-ocr-${Date.now()}.${ext}`);
+        fs.writeFileSync(tempImagePath, Buffer.from(await file.arrayBuffer()));
+        rawText = runMacOcr(tempImagePath);
+      } else {
+        rawText = formText;
+      }
+    } else {
+      const body = await request.json();
+      rawText = typeof body.text === 'string' ? body.text : '';
+      cycleMonthParam = typeof body.cycleMonth === 'string' ? body.cycleMonth : null;
+      shouldPublish = body.publish !== false;
+      updatesParam = body.updates;
+    }
 
     const [slots, latestSnap] = await Promise.all([
       prisma.memberSlot.findMany({ orderBy: { slotNumber: 'asc' } }),
@@ -22,16 +61,16 @@ export async function POST(request: NextRequest) {
     ]);
 
     const targetCycle =
-      typeof body.cycleMonth === 'string' && /^\d{4}-\d{2}$/.test(body.cycleMonth)
-        ? body.cycleMonth
+      cycleMonthParam && /^\d{4}-\d{2}$/.test(cycleMonthParam)
+        ? cycleMonthParam
         : latestSnap?.cycleMonth || slots[0]?.periodStart || new Date().toISOString().slice(0, 7);
 
     let matches: IcloudMatchResult[] = [];
 
-    if (typeof body.text === 'string' && body.text.trim()) {
-      matches = parseIcloudStorageText(body.text, slots);
-    } else if (Array.isArray(body.updates)) {
-      for (const item of body.updates) {
+    if (rawText.trim()) {
+      matches = parseIcloudStorageText(rawText, slots);
+    } else if (Array.isArray(updatesParam)) {
+      for (const item of updatesParam) {
         const gb = Number(item.icloudUsedGb);
         if (Number.isNaN(gb)) continue;
         const slot = slots.find(
@@ -53,7 +92,10 @@ export async function POST(request: NextRequest) {
 
     if (matches.length === 0) {
       return NextResponse.json(
-        { error: 'No matching member iCloud storage entries found in text.' },
+        {
+          error: 'No matching member iCloud storage entries found.',
+          extractedText: rawText || undefined,
+        },
         { status: 400 }
       );
     }
@@ -97,6 +139,7 @@ export async function POST(request: NextRequest) {
       cycleMonth: targetCycle,
       updatedCount: matches.length,
       matches,
+      extractedText: rawText,
       published,
       message: publishMessage,
     });
@@ -106,5 +149,9 @@ export async function POST(request: NextRequest) {
       { error: error instanceof Error ? error.message : 'Failed to sync iCloud usage' },
       { status: 500 }
     );
+  } finally {
+    if (tempImagePath && fs.existsSync(tempImagePath)) {
+      fs.unlinkSync(tempImagePath);
+    }
   }
 }

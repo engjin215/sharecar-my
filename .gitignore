@@ -36,6 +36,9 @@ yarn-error.log*
 # local sqlite database
 prisma/dev.db*
 
+# compiled macOS OCR helper binary
+scripts/mac-ocr
+
 # vercel
 .vercel
 
