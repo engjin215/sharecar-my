@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T17:43:35.845Z",
+  "generatedAt": "2026-11-29T17:47:49.914Z",
   "perSeatRate": 14.15,
   "settings": {
     "officialMonthlyFee": 84.9,
@@ -34,8 +34,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "ORGANISER",
-          "icloudUsedGb": 107.3,
-          "remainingIcloudGb": 225.7,
+          "icloudUsedGb": 99,
+          "remainingIcloudGb": 234,
           "icloudStatus": "OK"
         },
         {
@@ -66,8 +66,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 88,
-          "remainingIcloudGb": 245,
+          "icloudUsedGb": 72.6,
+          "remainingIcloudGb": 260.4,
           "icloudStatus": "OK"
         },
         {
@@ -114,8 +114,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 91.7,
-          "remainingIcloudGb": 241.3,
+          "icloudUsedGb": 91.9,
+          "remainingIcloudGb": 241.1,
           "icloudStatus": "OK"
         }
       ],
@@ -125,7 +125,7 @@
         "totalReceivable": 70.75,
         "totalCollected": 70.75,
         "totalPending": 0,
-        "totalIcloudUsedGb": 528
+        "totalIcloudUsedGb": 504.5
       }
     }
   }
