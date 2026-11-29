@@ -56,6 +56,14 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
       }
     }
 
+    // Copy rules PDFs from public/ into docs/
+    for (const pdfName of ['rules-zh.pdf', 'rules-en.pdf']) {
+      const srcPdf = path.join(projectRoot, 'public', pdfName);
+      if (fs.existsSync(srcPdf)) {
+        fs.copyFileSync(srcPdf, path.join(docsDir, pdfName));
+      }
+    }
+
     const mapQrToRelative = (url?: string | null) => {
       if (!url) return null;
       if (url.startsWith('/uploads/')) {
@@ -229,6 +237,8 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
         payBtn: '去付款',
         updated: '最后更新于',
         contactPrefix: '如有任何疑问，请联系车主 WhatsApp：',
+        rulesLabel: '查看《马区 Apple One Premier 家庭组拼车规则 (PDF)》',
+        rulesHref: './rules-zh.pdf',
       },
       en: {
         title: 'EngJin ShareCar MY · Apple One Family',
@@ -249,6 +259,8 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
         payBtn: 'Pay',
         updated: 'Last updated',
         contactPrefix: 'Questions? Contact Organiser via WhatsApp: ',
+        rulesLabel: 'View Malaysia Apple One Premier Sharing Rules (PDF)',
+        rulesHref: './rules-en.pdf',
       }
     };
 
@@ -372,8 +384,11 @@ export async function buildFamilySite(projectRoot: string = process.cwd()) {
             </table>
           </div>
         </div>
-        <div class="text-center text-[11px] text-slate-400 space-y-1">
+        <div class="text-center text-[11px] text-slate-400 space-y-1.5">
           <div>\${t.updated}: \${new Date(data.generatedAt).toLocaleString()}</div>
+          <div>
+            <a href="\${t.rulesHref}" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 hover:underline">📄 \${t.rulesLabel}</a>
+          </div>
           <div>\${t.contactPrefix}<a href="https://wa.me/\${String(s.organizerWhatsapp || '0177064078').replace(/^0/, '60').replace(/[^\\d]/g, '')}" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 hover:underline">\${s.organizerWhatsapp || '0177064078'}</a></div>
         </div>
       \`;
