@@ -2,7 +2,7 @@ export type Lang = 'zh' | 'en';
 
 export const DICT = {
   zh: {
-    appName: 'ShareCar MY · Apple One 家庭组管家',
+    appName: 'EngJin ShareCar MY · Apple One 家庭组管家',
     subtitle: '马来西亚区 Apple One Premier (6人车) 自动计费与账单看板',
     tabs: {
       current: '当期拼车管理',
@@ -78,7 +78,7 @@ export const DICT = {
     },
   },
   en: {
-    appName: 'ShareCar MY · Apple One Family Manager',
+    appName: 'EngJin ShareCar MY · Apple One Family Manager',
     subtitle: 'Malaysia Region Apple One Premier (6-Slot) Auto-Billing & Ledger',
     tabs: {
       current: 'Current Group',

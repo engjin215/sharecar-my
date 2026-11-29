@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ShareCar MY · Apple One Premier Family Manager",
+  title: "EngJin ShareCar MY · Apple One Premier Family Manager",
   description:
     "Malaysia Region Apple One Premier 6-slot family subscription, auto-billing, receipt OCR, and 12-month amortization manager.",
 };
