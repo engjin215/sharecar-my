@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Apple,
   Globe,
@@ -24,6 +24,7 @@ export default function HomePage() {
   const [lang, setLang] = useState<Lang>('zh');
   const [activeTab, setActiveTab] = useState<TabKey>('current');
   const [selectedCycle, setSelectedCycle] = useState<string | null>(null);
+  const selectedCycleRef = useRef<string | null>(null);
   const [data, setData] = useState<SlotsResponseDTO | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -31,26 +32,28 @@ export default function HomePage() {
 
   const loadData = useCallback(async (cycleOverride?: string | null) => {
     try {
-      const targetCycle = cycleOverride !== undefined ? cycleOverride : selectedCycle;
+      const targetCycle = cycleOverride !== undefined ? cycleOverride : selectedCycleRef.current;
       const url = targetCycle ? `/api/slots?cycle=${encodeURIComponent(targetCycle)}` : '/api/slots';
       const res = await fetch(url, { cache: 'no-store' });
       const json = await res.json();
       setData(json);
       if (json.activeCycle && !targetCycle) {
+        selectedCycleRef.current = json.activeCycle;
         setSelectedCycle(json.activeCycle);
       }
     } finally {
       setLoading(false);
     }
-  }, [selectedCycle]);
+  }, []);
 
   const handleSelectCycle = useCallback((cycle: string) => {
+    selectedCycleRef.current = cycle;
     setSelectedCycle(cycle);
     void loadData(cycle);
   }, [loadData]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   const navItems: { key: TabKey; label: string; icon: React.ReactNode }[] = [

@@ -10,6 +10,7 @@ import {
   generateXiaohongshuRecruitmentPost,
   buildWhatsAppUrl,
   formatBillingCycleRange,
+  parseIcloudStorageText,
 } from '../src/lib/billing';
 
 test('Apple One Premier MY per-seat and plan rates', () => {
@@ -72,4 +73,33 @@ test('Xiaohongshu recruitment post and WhatsApp URL generator', () => {
 test('Billing cycle range formats as DD/MM/YY - DD/MM/YY', () => {
   assert.equal(formatBillingCycleRange('2026-11', '2026-11', 24), '25/11/26 - 24/12/26');
   assert.equal(formatBillingCycleRange('2026-11', '2027-01', 24), '25/11/26 - 24/02/27');
+});
+
+test('parseIcloudStorageText extracts GB/MB/TB per family member', () => {
+  const slots = [
+    { id: 1, slotNumber: 1, nickname: 'Eng Jin', role: 'ORGANISER' },
+    { id: 2, slotNumber: 2, nickname: 'Zi Yee', role: 'MEMBER' },
+    { id: 3, slotNumber: 3, nickname: 'Vincent', role: 'MEMBER' },
+    { id: 4, slotNumber: 4, nickname: 'Gwooi Hanml', role: 'MEMBER' },
+    { id: 5, slotNumber: 5, nickname: 'Winson', role: 'MEMBER' },
+    { id: 6, slotNumber: 6, nickname: 'Nicole', role: 'MEMBER' },
+  ];
+
+  const ocrText = `
+    Eng Jin
+    99 GB
+    Zi Yee 27.6 GB
+    Vincent
+    72.6 GB
+    Gwooi Hanml 213.4 GB
+    Winson 512 MB
+    Nicole 91.9 GB
+  `;
+
+  const parsed = parseIcloudStorageText(ocrText, slots);
+  assert.equal(parsed.length, 6);
+  assert.equal(parsed[0].icloudUsedGb, 99);
+  assert.equal(parsed[1].icloudUsedGb, 27.6);
+  assert.equal(parsed[4].icloudUsedGb, 0.5);
+  assert.equal(parsed[5].icloudUsedGb, 91.9);
 });

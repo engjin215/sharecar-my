@@ -65,7 +65,45 @@ export function CurrentGroupView({
   const [rollingOver, setRollingOver] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
+  const [icloudModalOpen, setIcloudModalOpen] = useState(false);
+  const [icloudRawText, setIcloudRawText] = useState('');
+  const [icloudAutoPublish, setIcloudAutoPublish] = useState(true);
+  const [icloudSyncing, setIcloudSyncing] = useState(false);
+  const [icloudSyncError, setIcloudSyncError] = useState<string | null>(null);
   const pendingPatchRef = useRef<Promise<void>>(Promise.resolve());
+
+  const handleBatchIcloudSync = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIcloudSyncError(null);
+    setIcloudSyncing(true);
+    try {
+      const res = await fetch('/api/slots/icloud', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: icloudRawText,
+          cycleMonth: activeCycle,
+          publish: icloudAutoPublish,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setIcloudSyncError(json.error || 'Sync failed');
+        return;
+      }
+      setIcloudModalOpen(false);
+      setIcloudRawText('');
+      setPublishMsg(
+        lang === 'zh'
+          ? `已更新 ${json.updatedCount} 位成员 iCloud 用量${json.published ? '并同步到 GitHub！' : '。'}`
+          : `Updated ${json.updatedCount} members' iCloud usage${json.published ? ' & pushed to GitHub!' : '.'}`
+      );
+      setTimeout(() => setPublishMsg(null), 5000);
+      onRefresh();
+    } finally {
+      setIcloudSyncing(false);
+    }
+  };
 
   const handlePublishGithub = async () => {
     setPublishing(true);
@@ -446,6 +484,17 @@ export function CurrentGroupView({
           </div>
           {isAdmin && (
             <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setIcloudSyncError(null);
+                  setIcloudModalOpen(true);
+                }}
+              >
+                <HardDrive className="h-3.5 w-3.5 text-violet-600" />
+                {lang === 'zh' ? '批量更新 iCloud' : 'Sync iCloud'}
+              </Button>
               <Button
                 size="sm"
                 variant="primary"
@@ -1011,6 +1060,58 @@ export function CurrentGroupView({
             </Button>
             <Button type="submit" disabled={busyId !== null}>
               {t.actions.confirm}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      {/* Batch iCloud Import Modal */}
+      <Modal
+        open={icloudModalOpen}
+        onClose={() => setIcloudModalOpen(false)}
+        title={lang === 'zh' ? '批量更新 iCloud+ 空间用量' : 'Batch Sync iCloud+ Storage'}
+      >
+        <form onSubmit={handleBatchIcloudSync} className="space-y-4">
+          <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 leading-relaxed">
+            {lang === 'zh'
+              ? '从 Mac/iPhone「家人共享 → iCloud+ 用量」截图复制文字（实况文本）后粘贴到下方，系统会自动匹配成员昵称与 GB/MB 数值并更新。'
+              : 'Paste Live Text copied from Apple Family Sharing → iCloud+ Storage screenshot. Names and GB/MB values are matched automatically.'}
+          </p>
+          {icloudSyncError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {icloudSyncError}
+            </div>
+          )}
+          <textarea
+            required
+            rows={7}
+            value={icloudRawText}
+            onChange={(e) => setIcloudRawText(e.target.value)}
+            placeholder={`Eng Jin 99 GB\nZi Yee 27.6 GB\nVincent 72.6 GB\nGwooi Hanml 213.4 GB\nWinson 0 GB\nNicole 91.9 GB`}
+            className="w-full rounded-xl border border-slate-200 p-3 text-xs font-mono text-slate-700"
+          />
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={icloudAutoPublish}
+              onChange={(e) => setIcloudAutoPublish(e.target.checked)}
+              className="rounded"
+            />
+            {lang === 'zh'
+              ? '更新后立即自动同步到 GitHub Pages（家人只读页）'
+              : 'Auto-publish to GitHub Pages immediately after saving'}
+          </label>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={() => setIcloudModalOpen(false)}>
+              {t.actions.cancel}
+            </Button>
+            <Button type="submit" disabled={icloudSyncing}>
+              {icloudSyncing
+                ? lang === 'zh'
+                  ? '同步中...'
+                  : 'Syncing...'
+                : lang === 'zh'
+                  ? '识别并更新'
+                  : 'Parse & Sync'}
             </Button>
           </div>
         </form>

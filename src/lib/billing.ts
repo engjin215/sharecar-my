@@ -272,3 +272,62 @@ export function generateXiaohongshuRecruitmentPost(
     `⚠️ 仅限马来西亚区 Apple ID，跳车可协助转让剩余月份。有意请私信/留言！🇲🇾`,
   ].join('\n');
 }
+
+export interface IcloudMatchResult {
+  slotId: number;
+  slotNumber: number;
+  nickname: string;
+  icloudUsedGb: number;
+}
+
+export function parseIcloudStorageText(
+  rawText: string,
+  slots: { id: number; slotNumber: number; nickname: string; role: string }[]
+): IcloudMatchResult[] {
+  const lines = (rawText || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const activeSlots = slots.filter((s) => s.role !== 'OPEN' && s.nickname.trim().length > 0);
+  const results = new Map<number, IcloudMatchResult>();
+
+  const parseSizeGb = (str: string): number | null => {
+    const m = /([0-9]+(?:\.[0-9]+)?)\s*(TB|GB|MB|KB)/i.exec(str);
+    if (!m) return null;
+    const val = parseFloat(m[1]);
+    const unit = m[2].toUpperCase();
+    if (unit === 'TB') return Math.round(val * 1024 * 10) / 10;
+    if (unit === 'GB') return Math.round(val * 10) / 10;
+    if (unit === 'MB') return Math.round((val / 1024) * 10) / 10;
+    if (unit === 'KB') return 0;
+    return null;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lowerLine = line.toLowerCase();
+
+    for (const slot of activeSlots) {
+      const nameLower = slot.nickname.toLowerCase();
+      if (!lowerLine.includes(nameLower)) continue;
+
+      // Try size on same line first, then next line (Apple Family Storage often puts size below name)
+      let gb = parseSizeGb(line);
+      if (gb === null && i + 1 < lines.length) {
+        gb = parseSizeGb(lines[i + 1]);
+      }
+
+      if (gb !== null) {
+        results.set(slot.id, {
+          slotId: slot.id,
+          slotNumber: slot.slotNumber,
+          nickname: slot.nickname,
+          icloudUsedGb: gb,
+        });
+      }
+    }
+  }
+
+  return Array.from(results.values()).sort((a, b) => a.slotNumber - b.slotNumber);
+}
