@@ -310,11 +310,21 @@ export function parseIcloudStorageText(
     return null;
   };
 
+  const normalizeOcr = (str: string) =>
+    str
+      .toLowerCase()
+      .replace(/[i1|l]/g, 'l')
+      .replace(/0/g, 'o');
+
   const matchSlotForLine = (line: string) => {
     const lowerLine = line.toLowerCase();
-    // 1. Direct nickname match
+    const normLine = normalizeOcr(line);
+    // 1. Direct nickname match (plus OCR l/I/1-tolerant match)
     for (const slot of activeSlots) {
-      if (lowerLine.includes(slot.nickname.toLowerCase())) {
+      if (
+        lowerLine.includes(slot.nickname.toLowerCase()) ||
+        normLine.includes(normalizeOcr(slot.nickname))
+      ) {
         return slot;
       }
     }

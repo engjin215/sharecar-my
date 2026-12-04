@@ -102,4 +102,11 @@ test('parseIcloudStorageText extracts GB/MB/TB per family member', () => {
   assert.equal(parsed[1].icloudUsedGb, 27.6);
   assert.equal(parsed[4].icloudUsedGb, 0.5);
   assert.equal(parsed[5].icloudUsedGb, 91.9);
+
+  // OCR l -> I confusion ("Gwooi HanmI Tan")
+  const ocrConfusion = `Gwooi HanmI Tan 255.9 GB`;
+  const parsedConfusion = parseIcloudStorageText(ocrConfusion, slots);
+  assert.equal(parsedConfusion.length, 1);
+  assert.equal(parsedConfusion[0].nickname, 'Gwooi Hanml');
+  assert.equal(parsedConfusion[0].icloudUsedGb, 255.9);
 });
