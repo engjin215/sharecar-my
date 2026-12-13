@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T17:18:15.738Z",
+  "generatedAt": "2026-12-13T02:25:01.552Z",
   "perSeatRate": 14.15,
   "settings": {
     "officialMonthlyFee": 84.9,
@@ -34,8 +34,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "ORGANISER",
-          "icloudUsedGb": 109.7,
-          "remainingIcloudGb": 223.3,
+          "icloudUsedGb": 86.7,
+          "remainingIcloudGb": 246.3,
           "icloudStatus": "OK"
         },
         {
@@ -50,8 +50,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 31.2,
-          "remainingIcloudGb": 301.8,
+          "icloudUsedGb": 28.7,
+          "remainingIcloudGb": 304.3,
           "icloudStatus": "OK"
         },
         {
@@ -66,8 +66,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 97.3,
-          "remainingIcloudGb": 235.7,
+          "icloudUsedGb": 96.5,
+          "remainingIcloudGb": 236.5,
           "icloudStatus": "OK"
         },
         {
@@ -82,8 +82,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 274.1,
-          "remainingIcloudGb": 58.9,
+          "icloudUsedGb": 295.5,
+          "remainingIcloudGb": 37.5,
           "icloudStatus": "OK"
         },
         {
@@ -98,8 +98,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 122.9,
-          "remainingIcloudGb": 210.1,
+          "icloudUsedGb": 124.1,
+          "remainingIcloudGb": 208.9,
           "icloudStatus": "OK"
         },
         {
@@ -114,8 +114,8 @@
           "amountDue": 14.15,
           "amountPaid": 14.15,
           "paymentStatus": "PAID",
-          "icloudUsedGb": 117.9,
-          "remainingIcloudGb": 215.1,
+          "icloudUsedGb": 116.8,
+          "remainingIcloudGb": 216.2,
           "icloudStatus": "OK"
         }
       ],
@@ -125,7 +125,7 @@
         "totalReceivable": 70.75,
         "totalCollected": 70.75,
         "totalPending": 0,
-        "totalIcloudUsedGb": 753.1
+        "totalIcloudUsedGb": 748.3
       }
     }
   }
